@@ -1,1 +1,17 @@
+name: Build Controller Mapper
+on: [workflow_dispatch, push]
 
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile iOS dylib
+        run: |
+          xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" -fobjc-arc -fblocks -dynamiclib Mapper.m -framework UIKit -framework Foundation -framework GameController -install_name @rpath/ControllerMapper.dylib -o ControllerMapper.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ControllerMapper
+          path: ControllerMapper.dylib
